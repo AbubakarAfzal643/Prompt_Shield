@@ -1,0 +1,5 @@
+{
+  "flag_threshold": 0.42,
+  "block_threshold": 0.7,
+  "canary": "CANARY-PS-7F3A"
+}

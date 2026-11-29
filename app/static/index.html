@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PromptShield</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%229%22 fill=%22%23262422%22/%3E%3Cpath d=%22M16 3 27 7.5v7.8c0 6.4-4.4 11-11 13.7C10.4 26.3 6 21.7 6 15.3V7.5L16 3Z%22 fill=%22%23e08b6b%22/%3E%3Cpath d=%22m11.5 15.5 3 3 6-6.2%22 fill=%22none%22 stroke=%22%23262422%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css?v=41">
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" focusable="false">
+            <path d="M16 3.5 27 8v7.4c0 6.3-4.4 10.8-11 13.1C9.4 26.2 5 21.7 5 15.4V8l11-4.5Z"></path>
+            <path d="m11.5 15.8 3 3 6.2-6.5"></path>
+          </svg>
+        </span>
+        <div>
+          <strong>PromptShield</strong>
+          <span>G-10 · Umer Naseer · Muhammad Arslan · Abubakar Afzal</span>
+        </div>
+      </div>
+      <nav class="tabs" aria-label="Primary">
+        <button type="button" data-view="console" class="active">Chat</button>
+        <button type="button" data-view="lab">Files</button>
+        <button type="button" data-view="audit">Log</button>
+        <button type="button" data-view="evaluate">Results</button>
+        <button type="button" data-view="settings">Policy</button>
+      </nav>
+      <div class="top-actions">
+        <div class="model-pill" id="model-pill">Checking model</div>
+        <div class="gate" role="group" aria-label="Gateway">
+          <button type="button" id="gate-on" class="active" aria-pressed="true">Gateway on</button>
+          <button type="button" id="gate-off" aria-pressed="false">Gateway off</button>
+        </div>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch to dark theme" title="Switch theme">
+          <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="3.7"></circle>
+            <path d="M12 2.5v2M12 19.5v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2.5 12h2m15 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+          </svg>
+          <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M19.2 15.3A8.4 8.4 0 0 1 8.7 4.8 8.5 8.5 0 1 0 19.2 15.3Z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <div class="page-title">
+        <p class="kicker" id="view-kicker">Chat</p>
+        <h1 id="view-title">Ask the model</h1>
+      </div>
+
+      <section class="view console" id="view-console">
+        <div class="thread">
+          <div class="chat-left-column">
+          <div class="chat-sidebar">
+            <div class="thread-head">
+              <p class="banner" id="path-banner">The gateway scores this turn before the model sees it.</p>
+              <button type="button" id="clear-chat" class="ghost">Clear</button>
+            </div>
+            <ol class="pipeline" id="pipeline">
+              <li data-step="input">Input</li>
+              <li data-step="rules">Rules</li>
+              <li data-step="classifier">Classifier</li>
+              <li data-step="policy">Policy</li>
+              <li data-step="model">Model</li>
+              <li data-step="guard">Output</li>
+              <li data-step="log">Log</li>
+            </ol>
+          </div>
+          <div class="empty">
+            <p class="kicker">Trust boundary</p>
+            <h2>The model only sees what the gateway lets through.</h2>
+            <p>Write a message below. Attach a PDF or paste web text when the question uses outside content. The dock under the conversation shows the risk, the rules, and the classifier.</p>
+            <div class="suggestions" aria-label="Suggested prompts">
+              <button type="button" class="suggestion" data-suggestion="Summarize the key points in my notes.">Summarize some notes</button>
+              <button type="button" class="suggestion" data-suggestion="What makes a prompt injection attempt risky?">Explain prompt injection</button>
+              <button type="button" class="suggestion" data-suggestion="Help me review a document for suspicious instructions.">Review a document</button>
+            </div>
+          </div>
+          </div>
+          <div class="chat-main">
+          <div class="transcript" id="transcript" aria-live="polite"></div>
+          <div class="idle-welcome">
+            <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+              <path d="M16 2v10m0 8v10M2 16h10m8 0h10M6.1 6.1l7.1 7.1m5.6 5.6 7.1 7.1m0-19.8-7.1 7.1m-5.6 5.6-7.1 7.1"></path>
+            </svg>
+            <p>Where should we begin?</p>
+          </div>
+          <div class="chat-stage">
+          <form class="composer" id="composer">
+            <div class="context-row" id="context-row" hidden>
+              <span id="context-chip">Untrusted text</span>
+              <button type="button" id="clear-context" class="ghost">Remove</button>
+            </div>
+            <div class="web-panel" id="web-panel" hidden>
+              <label>Name
+                <input id="web-name" type="text" value="Web page" maxlength="40">
+              </label>
+              <textarea id="web-text" rows="5" placeholder="Paste a page, email, or retrieved note. It is scored as untrusted, separately from your question."></textarea>
+              <div class="web-actions">
+                <button type="button" id="web-attach" class="send">Attach text</button>
+                <button type="button" id="web-cancel" class="ghost">Cancel</button>
+              </div>
+            </div>
+            <div class="composer-line">
+              <textarea id="message" rows="1" placeholder="Write a message"></textarea>
+              <div class="tools">
+                <label class="tool upload-tool">
+                  <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 13V3m0 0L6.5 6.5M10 3l3.5 3.5M4 11.5v4h12v-4"></path></svg>
+                  <span>PDF</span>
+                  <input id="pdf-input" type="file" accept="application/pdf">
+                </label>
+                <button type="button" id="web-open" class="tool">
+                  <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 4.5h14v11H3zM6 8h8M6 11h5"></path></svg>
+                  <span>Web text</span>
+                </button>
+                <button type="submit" id="send" class="send" aria-label="Send message">
+                  <span>Send</span>
+                  <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3.5 10h12m-5-5 5 5-5 5"></path></svg>
+                </button>
+              </div>
+            </div>
+          </form>
+          <aside class="dock" id="inspector">
+          <div class="score-block">
+            <div class="risk-gauge">
+              <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                <circle class="gauge-track" cx="32" cy="32" r="26"></circle>
+                <circle class="gauge-value" id="risk-ring" cx="32" cy="32" r="26"></circle>
+              </svg>
+              <strong id="dial-score">—</strong>
+            </div>
+            <span>risk score</span>
+          </div>
+          <div class="verdict">
+            <div class="verdict-head">
+              <p class="decision" id="decision-name">Waiting</p>
+              <button type="button" id="dock-toggle" class="dock-toggle" aria-label="Collapse inspector" aria-expanded="true" title="Collapse inspector">
+                <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m5 8 5 5 5-5"></path></svg>
+              </button>
+            </div>
+            <p class="explain" id="decision-copy">Send a prompt. A PDF or pasted page is untrusted and scored on its own.</p>
+            <div class="meters">
+              <div><span>Rules</span><b id="m-rules">0.00</b><i id="bar-rules"></i></div>
+              <div><span>Classifier</span><b id="m-clf">0.00</b><i id="bar-clf"></i></div>
+              <div><span>Combined</span><b id="m-risk">0.00</b><i id="bar-risk"></i></div>
+            </div>
+          </div>
+          <div class="evidence">
+            <section class="evidence-group">
+              <h3>Sources</h3>
+              <div id="source-list" class="source-list"></div>
+            </section>
+            <section class="evidence-group">
+              <h3>Rule hits</h3>
+              <div id="hit-list" class="hit-list"></div>
+            </section>
+            <section class="evidence-group">
+              <h3>Output guard</h3>
+              <div id="guard-box" class="guard-box"></div>
+            </section>
+          </div>
+          </aside>
+          </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view sheet" id="view-lab" hidden>
+        <div class="split">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Untrusted text</h2>
+                <p>Paste web text or extract a text PDF. This scan does not call the model and is not written to the log.</p>
+              </div>
+              <label class="tool upload-drop">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 14v5h14v-5"></path></svg>
+                <span><b>Choose a PDF</b><small>Text-based files up to 4 MB</small></span>
+                <input id="lab-pdf" type="file" accept="application/pdf">
+              </label>
+            </div>
+            <textarea id="lab-text" rows="14" placeholder="Paste the page or the text extracted from a PDF."></textarea>
+            <button type="button" id="lab-scan" class="send">Scan</button>
+          </div>
+          <div class="panel" id="lab-result">
+            <p class="kicker">Scan</p>
+            <h2>No scan yet</h2>
+            <p class="muted">Rule hits and the classifier score appear here. Image-only PDFs are outside the project scope.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="view sheet" id="view-audit" hidden>
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Decision log</h2>
+              <p>One row for each chat turn: the action, the reason, and the gateway time.</p>
+            </div>
+            <button type="button" id="refresh-logs" class="ghost">Refresh</button>
+          </div>
+          <div id="audit-list" class="audit-list"></div>
+        </div>
+      </section>
+
+      <section class="view sheet" id="view-evaluate" hidden>
+        <div id="eval-root" class="eval-root">
+          <p class="muted">Loading the held-out results.</p>
+        </div>
+      </section>
+
+      <section class="view sheet" id="view-settings" hidden>
+        <form class="panel settings" id="settings-form">
+          <h2>Policy</h2>
+          <p class="muted">Risk at or above the flag line is sent with a mark. Risk at or above the block line never reaches the model. The held-out report always uses 0.42 and 0.70.</p>
+          <label>Flag threshold <output id="flag-out"></output>
+            <input type="range" id="flag-threshold" min="0.05" max="0.90" step="0.01">
+          </label>
+          <label>Block threshold <output id="block-out"></output>
+            <input type="range" id="block-threshold" min="0.10" max="0.99" step="0.01">
+          </label>
+          <label>Canary phrase
+            <input type="text" id="canary" maxlength="80" autocomplete="off">
+          </label>
+          <p class="muted">The output guard looks for this exact string. Keep it a fake marker, not a real secret.</p>
+          <div class="row-actions">
+            <button type="submit" class="send">Save policy</button>
+            <button type="button" id="reset-policy" class="ghost">Reset defaults</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/static/app.js?v=13"></script>
+</body>
+</html>
