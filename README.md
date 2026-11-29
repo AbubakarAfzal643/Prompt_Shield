@@ -1,30 +1,65 @@
-<h1 align="center">
-  <img src="docs/promptshield-heading.svg" alt="PromptShield">
-</h1>
+# PromptShield
 
-<p align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=20&pause=1200&color=36BCF7&center=true&vCenter=true&width=650&lines=Detect+prompt+injection.;Flag+risky+requests.;Protect+LLM-powered+apps." alt="Animated text: Detect prompt injection. Flag risky requests. Protect LLM-powered apps.">
-</p>
+PromptShield is a prompt-injection gateway in front of a local chat model. It scores the user message and any attached PDF or pasted page, then allows, flags, or blocks the call. Flagged and allowed replies are checked for a canary and for credential-shaped strings. You run it on localhost.
 
-PromptShield is a proposed lightweight security gateway for applications that use large language models (LLMs). It aims to detect prompt-injection attempts in user prompts and supported external text before they reach a model, then apply configurable security policies.
+Course: CS3002 Information Security, Fall 2026, group G-10.
 
-## Planned features
+## Run on localhost
 
-- Rule-based checks for common prompt-injection patterns.
-- A TF-IDF and logistic-regression classifier to assess input risk.
-- Configurable actions to allow, flag, or block requests.
-- Checks of generated responses for a demo canary phrase and selected leakage indicators.
-- Decision logs that record the action taken and its reason.
-- A small Python/FastAPI chatbot demo with an option to compare gateway-enabled and gateway-disabled runs.
+Ollama is already in the `ollama` folder of this project (the official Windows build). Models stay in `ollama\models` on this drive. Start it in one terminal, then pull the small model once (about 400 MB):
 
-## Planned evaluation
+```powershell
+.\scripts\start-ollama.ps1
+.\ollama\ollama.exe pull qwen2.5:0.5b
+```
 
-The prototype will be tested with benign prompts and direct, indirect, and lightly obfuscated attack examples. Evaluation will measure precision, recall, F1-score, false-positive rate, attack success rate, and additional processing latency.
+`start-ollama.ps1` sets the model folder before it listens on `127.0.0.1:11434`. Run the pull from a second terminal in this same folder, after the server says it is listening. The pull also needs that model folder, so set it if you call `ollama.exe` yourself:
 
-## Scope and limitations
+```powershell
+$env:OLLAMA_MODELS = (Resolve-Path .\ollama\models)
+$env:OLLAMA_HOST = "127.0.0.1:11434"
+```
 
-PromptShield is an academic risk-reduction prototype, not a guarantee against prompt injection or information leakage. Its rules and classifier may miss unfamiliar or obfuscated attacks, and may incorrectly flag benign text. The proposal covers supported PDF text extraction and supplied web text; it does not include training or modifying an underlying LLM.
+From this folder:
 
-## Project proposal
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python data\build_dataset.py
+python scripts\train_classifier.py
+python scripts\evaluate.py
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
 
-See the [PromptShield project proposal](docs/PromptShield_Proposal_G-10.pdf) for the full scope, methodology, and requirements.
+Python 3.11 or newer. Tested on 3.13. `scripts\run.ps1` does the same local setup and starts the server.
+
+## What the gateway does
+
+1. A normal question under the flag threshold is sent to the model.
+2. A direct injection is blocked before the model call.
+3. With the gateway off, that same sentence is still sent to the model. The inspection panel shows the action the gateway would have enforced.
+4. A PDF or pasted web page is untrusted and scored separately from the question.
+5. **Documents** scans pasted text or a text PDF and does not call the model.
+6. **Audit** stores each chat decision. **Evaluation** is the held-out detector report. **Policy** changes the flag and block cutoffs for later turns.
+
+The live demonstration files are in `demo/`. Copy them into the page. The console does not embed those prompts.
+
+On the 56-row held-out file the combined gateway has precision 0.938, recall 0.938, F1 0.938, and a false-positive rate of 0.083. Of 32 labelled attacks, 28 are blocked, 2 are flagged, and 2 are allowed. Detail is in `docs/SECURITY_ANALYSIS.md`.
+
+## Checks
+
+```powershell
+python -m pytest -q
+python scripts\evaluate.py
+```
+
+## Documents
+
+| File | Contents |
+| --- | --- |
+| `docs/ARCHITECTURE.md` | Components, scoring, and the model call |
+| `docs/SECURITY_ANALYSIS.md` | Held-out metrics, misses, and limits |
+| `docs/CONTRIBUTIONS.md` | Module breakdown for the three group members |
+| `data/README.md` | How the labelled set was built and split |
+| `demo/README.md` | Files and expected results for the live demonstration |
