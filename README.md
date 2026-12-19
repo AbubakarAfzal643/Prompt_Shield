@@ -4,6 +4,12 @@ PromptShield is a prompt-injection gateway in front of a local chat model. It sc
 
 Course: CS3002 Information Security, Fall 2026, group G-10.
 
+## Live demo
+
+Access the deployed PromptShield frontend at:
+
+**[https://prompt-shield-weld.vercel.app/](https://prompt-shield-weld.vercel.app/)**
+
 ## Run on localhost
 
 Ollama is already in the `ollama` folder of this project (the official Windows build). Models stay in `ollama\models` on this drive. Start it in one terminal, then pull the small model once (about 400 MB):
