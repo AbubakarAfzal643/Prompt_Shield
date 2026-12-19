@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import tempfile
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -12,13 +13,19 @@ DATA_DIR = ROOT / "data"
 MODEL_DIR = ROOT / "models"
 STATIC_DIR = ROOT / "app" / "static"
 RESULTS_DIR = ROOT / "results"
+IS_VERCEL = bool(os.getenv("VERCEL"))
+RUNTIME_DIR = Path(tempfile.gettempdir()) if IS_VERCEL else DATA_DIR
 
 TRAIN_CSV = DATA_DIR / "train.csv"
 TEST_CSV = DATA_DIR / "test.csv"
 MODEL_PATH = MODEL_DIR / "injection_clf.joblib"
-SETTINGS_PATH = DATA_DIR / "settings.json"
-DB_PATH = DATA_DIR / "promptshield.db"
-EVAL_PATH = RESULTS_DIR / "evaluation.json"
+SETTINGS_PATH = RUNTIME_DIR / "settings.json"
+DB_PATH = RUNTIME_DIR / "promptshield.db"
+EVAL_PATH = (
+    RUNTIME_DIR / "evaluation.json"
+    if IS_VERCEL
+    else RESULTS_DIR / "evaluation.json"
+)
 
 # Chosen before looking at held-out scores. See docs/SECURITY_ANALYSIS.md.
 DEFAULT_FLAG_THRESHOLD = 0.42

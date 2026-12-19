@@ -54,6 +54,38 @@ python -m pytest -q
 python scripts\evaluate.py
 ```
 
+## Deploy on Vercel
+
+The repository is already configured for Vercel's FastAPI preset. The
+`app/main.py` file exports the `app` object, and `requirements.txt` contains
+the runtime dependencies. No `vercel.json` or separate API entrypoint is
+required.
+
+1. Push the `Prompt_Shield` folder to a GitHub repository. Do not commit `.env`
+   or any real API key.
+2. In Vercel, select **Add New... > Project**, import the GitHub repository,
+   and set **Root Directory** to `.` if the repository root is the
+   `Prompt_Shield` folder.
+3. Keep the detected **FastAPI** framework preset and Python 3.13 setting.
+4. Add these environment variables for a hosted OpenAI-compatible model:
+
+   ```text
+   LLM_BASE_URL=https://api.openai.com/v1
+   LLM_API_KEY=<your API key>
+   LLM_MODEL=gpt-4o-mini
+   ```
+
+   Use the provider's compatible base URL and model name if you use a
+   different service. Vercel cannot reach the local Ollama server on
+   `127.0.0.1`.
+5. Deploy, then open the deployment URL. Test `/api/health` and
+   `/api/scan`, and use `/` for the frontend.
+
+The deployed function writes its SQLite database, settings, and evaluation
+cache to `/tmp`. They are temporary and can reset when the serverless instance
+is replaced. Use a durable database and object storage if audit history or
+policy settings must survive across deployments.
+
 ## Documents
 
 | File | Contents |
